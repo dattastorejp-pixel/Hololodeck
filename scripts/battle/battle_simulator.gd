@@ -27,7 +27,9 @@ const CARD_POOL: Array[Dictionary] = [
 	{"id":"comet_vanguard","name":"Comet Vanguard","hp":38,"attack":12,"speed":0.8,"range":1,"role":"MELEE","description":"A fused frontline champion.","fusion_id":""},
 	{"id":"ember_fox","name":"Ember Fox","hp":9,"attack":4,"speed":1.6,"range":2,"role":"RANGED","description":"Fast attacks apply burn.","fusion_id":""},
 	{"id":"moon_bard","name":"Moon Bard","hp":14,"attack":2,"speed":0.8,"range":2,"role":"SUPPORT","description":"Supports nearby performers.","fusion_id":""},
-	{"id":"thunder_sprite","name":"Thunder Sprite","hp":8,"attack":7,"speed":0.7,"range":3,"role":"RANGED","description":"Slow, long-range strikes.","fusion_id":""}
+	{"id":"thunder_sprite","name":"Thunder Sprite","hp":8,"attack":7,"speed":0.7,"range":3,"role":"RANGED","description":"Slow, long-range strikes.","fusion_id":""},
+	{"id":"void_mimic","name":"Void Mimic","hp":18,"attack":2,"speed":0.9,"range":1,"role":"MASCOT","description":"Devours an adjacent ally to grow stronger.","fusion_id":""},
+	{"id":"mire_witch","name":"Mire Witch","hp":11,"attack":3,"speed":1.0,"range":2,"role":"RANGED","description":"Attacks apply poison over time.","fusion_id":""}
 ]
 
 var deck: Array[Dictionary] = []
@@ -81,6 +83,7 @@ func _process(delta: float) -> void:
 	if _support_clock >= 1.0:
 		_support_clock = fmod(_support_clock, 1.0)
 		_process_support_units()
+		_process_devour_units()
 	_process_fusions()
 	battle_updated.emit()
 	if escaped_enemies >= ENEMY_LIMIT:
@@ -262,6 +265,8 @@ func _process_unit_attacks(delta: float) -> void:
 			target.stun = maxf(float(target.stun), 0.6)
 		if unit.id == "moon_bard":
 			target.slow = maxf(float(target.slow), 1.2)
+		if unit.id == "mire_witch":
+			target.poison = maxf(float(target.poison), 3.0)
 		if int(target.hp) <= 0:
 			_kill_enemy(target_index)
 		else:
@@ -372,6 +377,37 @@ func _process_support_units() -> void:
 				var ally: Dictionary = board[ally_cell]
 				ally.hp_now = mini(int(ally.max_hp), int(ally.hp_now) + 1)
 				board[ally_cell] = ally
+
+
+func _process_devour_units() -> void:
+	for cell_variant: Variant in board.keys():
+		var cell: Vector2i = cell_variant
+		if not board.has(cell):
+			continue
+		var unit: Dictionary = board[cell]
+		if unit.id != "void_mimic":
+			continue
+		var target_cell := Vector2i(-1, -1)
+		var lowest_hp := 999999
+		for direction: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+			var candidate: Vector2i = cell + direction
+			if not board.has(candidate):
+				continue
+			var ally: Dictionary = board[candidate]
+			if int(ally.hp_now) < lowest_hp:
+				lowest_hp = int(ally.hp_now)
+				target_cell = candidate
+		if target_cell.x < 0:
+			continue
+		var consumed: Dictionary = board[target_cell]
+		board.erase(target_cell)
+		_attack_clocks.erase(str(consumed.instance_id))
+		unit.hp_now = int(unit.hp_now) + maxi(1, int(consumed.max_hp) / 2)
+		unit.max_hp = int(unit.max_hp) + maxi(1, int(consumed.max_hp) / 2)
+		unit.attack = int(unit.attack) + 2
+		board[cell] = unit
+		last_event = "Void Mimic devoured %s and grew stronger." % consumed.name
+		board_updated.emit()
 
 func _process_fusions() -> void:
 	var handled: Dictionary = {}
