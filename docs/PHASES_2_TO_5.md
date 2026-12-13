@@ -12,8 +12,9 @@
 - Friendly units can revive once at half health.
 - Pocket Healers restore adjacent allies.
 - Adjacent duplicate Scouts fuse into a Star Guardian; duplicate Lancers fuse into a Comet Vanguard.
+- Void Mimic devours an adjacent ally, consuming it to gain health and attack.
 - Comet Lancer death deals a small nearby enemy burst.
-- Ember Fox applies burn; Thunder Sprite applies stun; the enemy movement model supports a slow status.
+- Ember Fox applies burn, Mire Witch applies poison, Thunder Sprite applies stun, and Moon Bard slows enemies.
 
 ## Phase 4: playable touch interface
 - Portrait-first 4x4 board and battle HUD.
@@ -29,7 +30,7 @@ A headless smoke-test script is included at `tests/test_battle_simulator.gd`. Ru
 godot --headless --path . --script res://tests/test_battle_simulator.gd
 ```
 
-The test covers initial deck size, deployment, 12-second wave timing, reward pause, three choices, deck addition, reroll cost/limit, skip, and the 100-escape defeat condition.
+The test covers initial deck size, deployment, 12-second wave timing, reward pause, three choices, deck addition, reroll cost/limit, skip, fusion, devouring, poison ticks, revival, and the 100-escape defeat condition.
 
 ## Known limitations / validation status
 These phases are a broad first-pass prototype, not feature parity. Enemy and unit combat rates, HP scaling, reward cost, fusion recipes, status durations, and revival rules are provisional tuning values. The UI is a functional placeholder and may need layout adjustment at device resolution. No Godot engine run, headless test execution, APK export, or physical Android test is claimed unless recorded separately after execution. A review/fix pass is still required for parser/runtime errors and edge cases.
