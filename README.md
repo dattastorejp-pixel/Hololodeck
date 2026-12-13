@@ -1,18 +1,42 @@
-# Hololodeck — Android Game Recreation
+# Hololodeck
 
-A clean-room recreation of the Hell Deck-style card/board gameplay, targeting Android with Godot 4. Placeholder visuals are intentional during the prototype phase.
+An original, Hololive-inspired ecosystem roguelike autobattler for Android, built with Godot 4 and typed GDScript.
 
-## Current status
+The project takes high-level structural inspiration from Hell Deck's compact-grid ecosystem, synergies, sacrifice/transformation loops, and automated wave combat. It does not copy proprietary code, character art, names, audio, or UI assets.
 
-- [x] Godot 4 project scaffold
-- [x] Touch-friendly prototype board and hand UI
-- [x] Basic spin, attack, enemy HP, and combat log loop
-- [ ] Reconstruct original card/effect rules from the supplied IL2CPP reference
-- [ ] Add data-driven cards, enemies, and effect actions
-- [ ] Configure and verify Android export
+## Project status
+
+- [x] Godot 4 Android-first project scaffold and prototype UI
+- [x] Git ignore rules for generated files and Android signing material
+- [x] Typed unit definition resource
+- [x] Runtime stat modifier model
+- [x] Configurable board model with adjacency queries
+- [x] Data-driven effect definitions and execution limits
+- [x] Central Stage Pulse phase coordinator
+- [x] Original starter roster JSON
+- [x] Clean-room reverse-engineering notes and unresolved behavior list
+- [ ] Connect the new systems to the playable scene
+- [ ] Implement concrete attacks, status effects, sacrifice, fusion, and transformation actions
+- [ ] Confirm original board dimensions and exact placement constraints
+- [ ] Add enemy waves, route progression, relics, blessings, and economy
+- [ ] Add automated headless validation and Android export pipeline
+- [ ] Build and test Android APK on a real device
+
+## Reference material
+
+The supplied IL2CPP dump and native binary are used only to understand architecture and mechanics. A gameplay video/playlist was also supplied as visual reference; video-specific observations will be added only after the relevant footage can be reviewed. See [docs/REVERSE_ENGINEERING.md](docs/REVERSE_ENGINEERING.md).
 
 ## Run
 
-Open this folder in Godot 4.3 or newer and run the project (F6/F5, or the Play button).
+Open the repository in Godot 4.3 or newer and run `scenes/main.tscn`.
 
-The current prototype is a gameplay scaffold, not a faithful complete recreation. Rules and content will be refined against the reference dump and native code.
+The current main scene remains the initial visual prototype. New typed systems are being added as independent foundations before they are connected to the scene. No Android APK has been built or verified yet.
+
+## Design principles
+
+- Portrait-first, touch-first Android UI with responsive containers.
+- Data-driven content under `data/` and reusable Godot Resources under `scripts/`.
+- Deterministic, centralized Stage Pulse resolution.
+- Explicit evidence labels for mechanics derived from the reference.
+- Original names, art, sounds, UI, and game content.
+- No credentials, signing keys, or private build material committed to Git.
