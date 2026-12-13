@@ -215,7 +215,7 @@ func _spawn_enemy() -> void:
 	enemies.append({
 		"id": _next_enemy_id, "kind": kind, "hp": hp, "max_hp": hp,
 		"path_index": 0, "attack_clock": 0.0, "burn": 0.0, "poison": 0.0,
-		"stun": 0.0, "slow": 0.0
+		"stun": 0.0, "slow": 0.0, "burn_tick": 0.0, "poison_tick": 0.0
 	})
 	_enemy_attack_clocks[_next_enemy_id] = 0.0
 	_next_enemy_id += 1
@@ -225,7 +225,7 @@ func _move_enemies() -> void:
 		var enemy: Dictionary = enemies[index]
 		if float(enemy.stun) > 0.0:
 			continue
-		var movement: int = 2 if float(enemy.slow) > 0.0 else 1
+		var movement: int = 0 if float(enemy.slow) > 0.0 else 1
 		enemy.path_index = int(enemy.path_index) + movement
 		enemy.slow = maxf(0.0, float(enemy.slow) - ENEMY_MOVE_INTERVAL)
 		if int(enemy.path_index) >= _path.size():
@@ -334,11 +334,17 @@ func _process_status_effects(delta: float) -> void:
 	for index in range(enemies.size() - 1, -1, -1):
 		var enemy: Dictionary = enemies[index]
 		if float(enemy.burn) > 0.0:
-			enemy.hp = int(enemy.hp) - 2
 			enemy.burn = maxf(0.0, float(enemy.burn) - delta)
+			enemy.burn_tick = float(enemy.burn_tick) + delta
+			if float(enemy.burn_tick) >= 1.0:
+				enemy.hp = int(enemy.hp) - 2
+				enemy.burn_tick = 0.0
 		if float(enemy.poison) > 0.0:
-			enemy.hp = int(enemy.hp) - 1
 			enemy.poison = maxf(0.0, float(enemy.poison) - delta)
+			enemy.poison_tick = float(enemy.poison_tick) + delta
+			if float(enemy.poison_tick) >= 1.0:
+				enemy.hp = int(enemy.hp) - 1
+				enemy.poison_tick = 0.0
 		enemy.stun = maxf(0.0, float(enemy.stun) - delta)
 		if int(enemy.hp) <= 0:
 			_kill_enemy(index)
@@ -376,6 +382,7 @@ func _process_fusions() -> void:
 		var result := _find_card_definition(fusion_id)
 		if result.is_empty():
 			continue
+		var partner: Dictionary = board[partner_cell]
 		var fused: Dictionary = result.duplicate(true)
 		fused["instance_id"] = "unit_%d" % _next_unit_id
 		_next_unit_id += 1
@@ -387,7 +394,7 @@ func _process_fusions() -> void:
 		board.erase(partner_cell)
 		board[cell] = fused
 		_attack_clocks.erase(str(unit.instance_id))
-		_attack_clocks.erase(str(board[partner_cell].get("instance_id", "")) if board.has(partner_cell) else "")
+		_attack_clocks.erase(str(partner.instance_id))
 		_attack_clocks[fused.instance_id] = 0.0
 		handled[str(fused.instance_id)] = true
 		last_event = "%s fused into %s." % [unit.name, fused.name]
