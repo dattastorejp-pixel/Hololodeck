@@ -30,6 +30,7 @@ func _ready() -> void:
 	board.resize(BOARD_SIZE)
 	for i in range(BOARD_SIZE):
 		board[i] = null
+	hand = [card_pool[0].duplicate(true), card_pool[1].duplicate(true), card_pool[2].duplicate(true)]
 	_build_interface()
 	_draw_hand()
 	_log("Welcome to Hololodeck. Choose a card, place it on the board, then spin.")
@@ -210,21 +211,23 @@ func _on_spin_pressed() -> void:
 		return
 	var total_damage := 0
 	var healing := 0
+	var cards_on_board := 0
 	for i in range(BOARD_SIZE):
 		if board[i] == null:
 			continue
+		cards_on_board += 1
 		var card: Dictionary = board[i]
 		match card.kind:
 			"Heal":
 				healing += card.power
-				_log("%s restores %d coins in this prototype." % [card.name, card.power])
+				_log("%s converts %d power into coins." % [card.name, card.power])
 			"Shield":
 				coins += 1
 				_log("%s earns 1 coin." % card.name)
 			_:
 				total_damage += card.power
 				_log("%s deals %d damage." % [card.name, card.power])
-	if total_damage == 0 and healing == 0 and coins == 0:
+	if cards_on_board == 0:
 		_log("Place cards on the board before spinning.")
 		return
 	spin_count += 1
