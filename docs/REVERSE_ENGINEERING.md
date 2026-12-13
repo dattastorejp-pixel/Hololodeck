@@ -64,3 +64,10 @@ This document records architecture-level observations from the supplied IL2CPP d
 - Board dimensions are configurable; 3x3 is a temporary prototype default only.
 - Stage Pulse is the original name for automated combat resolution.
 - Performers and mascots are original content categories.
+
+## User-supplied gameplay video references
+
+- Video: https://youtu.be/rmBrmSHqtHA
+- Playlist: https://youtube.com/playlist?list=PLNhSYO6yzgPU
+
+The links are recorded as authorized visual/gameplay references. The video page could not be retrieved by the available browsing interface during this pass, so no video-specific mechanic, timestamp, or UI detail is claimed from it yet. Review the footage before treating any visual observation as confirmed.
