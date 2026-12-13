@@ -26,8 +26,7 @@ jobs:
           if [ -d /root/.local/share/godot/export_templates/4.3.stable ] && [ ! -d "$HOME/.local/share/godot/export_templates/4.3.stable" ]; then
             mv /root/.local/share/godot/export_templates/4.3.stable "$HOME/.local/share/godot/export_templates/4.3.stable"
           fi
-          export JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64
-          echo "JAVA_HOME=$JAVA_HOME" >> "$GITHUB_ENV"
+          echo "JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64" >> "$GITHUB_ENV"
           echo "ANDROID_HOME=/usr/lib/android-sdk" >> "$GITHUB_ENV"
 
       - name: Import project resources
@@ -49,6 +48,7 @@ jobs:
         run: |
           python3 - <<'PY'
           from pathlib import Path
+          import re
           p = Path.home() / ".config/godot/editor_settings-4.3.tres"
           p.parent.mkdir(parents=True, exist_ok=True)
           text = p.read_text() if p.exists() else ""
@@ -61,14 +61,28 @@ jobs:
           }
           for key, value in values.items():
               line = f'{key} = "{value}"'
-              import re
-              pattern = re.compile(r"^" + re.escape(key) + r"\s*=.*$", re.MULTILINE)
-              text = pattern.sub(line, text) if pattern.search(text) else text.rstrip() + "\n" + line + "\n"
+              pattern = re.compile(r"^" + re.escape(key) + r"\\s*=.*$", re.MULTILINE)
+              text = pattern.sub(line, text) if pattern.search(text) else text.rstrip() + "\\n" + line + "\\n"
           p.write_text(text)
           print(p.read_text())
           PY
 
-ebug "Android" build/Holodeck-debug.apk
+      - name: Diagnose Android export toolchain
+        run: |
+          echo "HOME=$HOME"
+          echo "JAVA_HOME=$JAVA_HOME"
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          test -x "$JAVA_HOME/bin/java"
+          test -d "$ANDROID_HOME/platforms/android-33"
+          test -d "$ANDROID_HOME/build-tools/33.0.2"
+          test -s "$HOME/.local/share/godot/keystores/debug.keystore"
+          test -s "$HOME/.local/share/godot/export_templates/4.3.stable/android_debug.apk"
+          grep -E 'export/android/(java_sdk_path|android_sdk_path|debug_keystore)' "$HOME/.config/godot/editor_settings-4.3.tres"
+
+      - name: Export debug APK
+        run: |
+          mkdir -p build
+          godot --headless --verbose --path . --export-debug "Android" build/Holodeck-debug.apk
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
