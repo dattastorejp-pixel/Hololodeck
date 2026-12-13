@@ -17,14 +17,15 @@ The project takes high-level structural inspiration from Hell Deck's compact-gri
 - [x] Clean-room reverse-engineering notes and unresolved behavior list
 - [ ] Connect the new systems to the playable scene
 - [ ] Implement concrete attacks, status effects, sacrifice, fusion, and transformation actions
-- [ ] Confirm original board dimensions and exact placement constraints
-- [ ] Add enemy waves, route progression, relics, blessings, and economy
+- [x] Record the 4x4 board and randomized per-wave placement as the current reference target (user-reported; native verification pending)
+- [ ] Replace the manual-spin prototype with automatic 4x4 wave setup, timed auto-combat, and post-wave card drafting
+- [ ] Add perimeter enemy movement, carry-over pressure, cursor abilities, consumables, route progression, relics, blessings, and economy
 - [ ] Add automated headless validation and Android export pipeline
 - [ ] Build and test Android APK on a real device
 
 ## Reference material
 
-The supplied IL2CPP dump and native binary are used only to understand architecture and mechanics. A gameplay video/playlist was also supplied as visual reference; video-specific observations will be added only after the relevant footage can be reviewed. See [docs/REVERSE_ENGINEERING.md](docs/REVERSE_ENGINEERING.md).
+The supplied IL2CPP dump and native binary are used only to understand architecture and mechanics. Gameplay video references and the user's wave-loop observations are recorded separately from dump.cs declarations in the reverse-engineering notes; video footage has not yet been independently reviewed. See [docs/REVERSE_ENGINEERING.md](docs/REVERSE_ENGINEERING.md).
 
 ## Run
 
