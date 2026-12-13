@@ -263,6 +263,8 @@ func _refresh_hud() -> void:
 	enemy_label.text = "ENEMIES %d" % simulator.get_enemy_count()
 	souls_label.text = "SOULS %d" % simulator.souls
 	deck_label.text = "RESERVE %d  •  ESCAPED %d  •  KILLS %d" % [simulator.deck.size(), simulator.escaped_enemies, simulator.total_kills]
+	if simulator.is_wave_active:
+		status_label.text = simulator.last_event
 	_refresh_rewards()
 
 func _log(message: String) -> void:
