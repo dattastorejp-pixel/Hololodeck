@@ -17,7 +17,9 @@ This document records architecture-level observations from the supplied IL2CPP d
 - It tracks separate `IsSpin` and `IsShuffle` flags. This confirms that the original codebase has internal spin/shuffle concepts, but does **not** imply a player-facing Spin button.
 - `WaveTable` declares `WaveIdx`, `IsBossWave`, `IsEliteWave`, enemy HP/speed/experience/spawn-count fields, `WaveTime`, and `DelayTime`.
 - `WaveTimerComponent` exposes `RemainingWaveTime`, `CurrentWave`, `currentPassedTime`, and `IsPause`, plus `StartComponent(WaveTable)`.
-- `RewardComponent` maintains a queue of `RewardSelectCardInfo` and exposes reward pause/state, skip-selection count, guaranteed-card queue, and reward-sequence processing.
+- `RewardComponent` maintains a queue of `RewardSelectCardInfo`, exposes `IsPause`, `IsRewarding`, `SkipSelectCount`, a guaranteed-card queue, weighted card selection, and `ProcessRewardSequence(CancellationToken)`.
+- `GameSceneSystem` declares `ShowAndWaitSelectCardPopup(List<CardTable>, RewardSelectCardInfo)`, called in the same system as `SpinBoard(...)`. This is direct evidence of a card-selection popup path, although the exact call order and UI options still require native-body analysis.
+- `GameSceneSystem` also declares `OnStartWave` and `OnEndWave` event streams, while `WaveTimerComponent` separately stores current wave, remaining time, passed time, and pause state.
 - These declarations establish distinct wave, shuffle/spin, timer, and reward systems. They do not alone establish exact ordering, duration, or user-facing controls.
 
 ### Cards and units
@@ -85,8 +87,9 @@ The following details were supplied by the user from gameplay/review description
 - Position matters because attack range and adjacency are affected by tile location.
 
 ### Timing
-- The user estimates a wave at approximately 13 seconds, but explicitly notes this is not confirmed.
-- `WaveTable.WaveTime` and `DelayTime` plus `WaveTimerComponent` confirm configurable wave timing exists. Exact default durations and whether all waves share a duration remain open.
+- **Direct user observation:** when the wave ends, the visible timer is frozen at 12 seconds and the reward-selection screen appears.
+- The user clarifies that they understand this as a 12-second wave cycle, with the reward interaction occurring at the end/start boundary before the next wave. Treat the 12-second cycle as the current gameplay target, but keep the exact timer interpretation pending native verification.
+- `WaveTable.WaveTime` and `DelayTime` plus `WaveTimerComponent` confirm configurable wave timing exists. The table-driven default duration and whether all waves share the same duration remain open.
 
 ## Open questions — do not guess
 1. Exact board dimensions in every mode and whether any stage modifies the 4x4 layout.
@@ -95,7 +98,7 @@ The following details were supplied by the user from gameplay/review description
 4. Exact shuffle timing and relationship between `PutCardsAndShuffleAsync`, `SpinBoard`, and `ShuffleBoard`.
 5. Whether the internal spin phase occurs once per wave or at other times, and its exact event ordering.
 6. Exact wave durations, delay semantics, pause behavior, and game-speed scaling.
-7. Exact card reward count/weights and reroll/skip costs.
+7. Exact card reward count/weights, reroll/skip implementation and costs, and whether every wave queues a reward.
 8. Legal repositioning rules and occupancy edge cases.
 9. Target inclusion/exclusion rules for destroyed, temporary, fixed, or newly spawned units.
 10. Attack cooldown timing, projectile hit timing, and AOE boundary behavior.
@@ -105,6 +108,15 @@ The following details were supplied by the user from gameplay/review description
 14. Relic/blessing roll weights, stacking rules, and persistence.
 15. Currency gain/spend formulas and reward tables.
 16. Save/load handling for counters, effect limits, and in-progress battles.
+
+## Additional native investigation (2026-12-13)
+
+- `GameSceneSystem` TypeDefIndex 5428 declares `RunNextWave(bool)`, `PutCardsAndShuffleAsync()`, `SpinBoard(List<CardTable>, RewardSelectCardInfo)`, `ShuffleBoard(bool, bool, object)`, `BeforeSpin()`, `AfterSpin()`, and `ShowAndWaitSelectCardPopup(List<CardTable>, RewardSelectCardInfo)`.
+- Relevant method RVAs in the supplied Windows x64 `GameAssembly.dll`: `RunNextWave` `0x7A06B0`; `PutCardsAndShuffleAsync` `0x7A0200`; `SpinBoard` `0x7A1EB0`; `ShuffleBoard` `0x7A1DA0`; `BeforeSpin` `0x79D950`; `AfterSpin` `0x79BD10`; `ShowAndWaitSelectCardPopup` `0x7A1C80`.
+- `RewardComponent` TypeDefIndex 4727 has `rewardQueue`, `IsPause`, `IsRewarding`, `SkipSelectCount`, `GuaranteedCardQueue`, rarity-weight multipliers, `GetRewardCards(...)`, `SelectTierByWeight(...)`, and `ProcessRewardSequence(CancellationToken)`.
+- `WaveTimerComponent` TypeDefIndex 6300 stores `RemainingWaveTime`, `CurrentWave`, `currentPassedTime`, and `IsPause`. `StartComponent(WaveTable)` receives the current wave's table row; `WaveTable.WaveTime` is at offset `0x48` in the managed object layout.
+- The declarations and native method locations support an automatic wave/shuffle plus queued card-selection flow. They do **not yet** prove the exact ordering of timer stop, wave-end event, reward popup, selection resolution, and next-wave start. Nor do they prove that all wave-table rows use 12 seconds.
+- Native body analysis is still needed for `RunNextWave`, `ShowAndWaitSelectCardPopup`, `RewardComponent.ProcessRewardSequence`, and `WaveTimerComponent.StartComponent` before hard-coding their control flow.
 
 ## Clean-room implementation policy
 - Use original identifiers, data, art, audio, and UI.
@@ -117,8 +129,8 @@ The following details were supplied by the user from gameplay/review description
 - Android-first Godot 4 project, portrait-first responsive UI.
 - Board dimensions must be changed from the scaffold's temporary 3x3 to a 4x4 target.
 - Remove the prototype's manual Spin button; wave start should automatically populate/shuffle the board.
-- Use a wave state machine: board population -> active auto-combat -> three-card reward/draft phase -> next wave.
-- The approximately 13-second duration is a tunable placeholder until exact timing is extracted.
+- Use a wave state machine: board population -> active auto-combat -> reward/draft pause -> next wave.
+- Use 12 seconds as the current observed wave-cycle target, not as a native-verified universal constant. Keep it data-driven until the `WaveTable` records and timer state machine are fully recovered.
 - Stage Pulse remains an internal implementation term only; do not expose it as a player-facing Spin button.
 - Performers and mascots are original content categories.
 
