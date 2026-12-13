@@ -288,7 +288,7 @@ func _kill_enemy(index: int) -> void:
 	last_event = "Enemy defeated. +2 souls."
 
 func _process_enemy_attacks(delta: float) -> void:
-	for enemy_index in range(enemies.size()):
+	for enemy_index in range(enemies.size() - 1, -1, -1):
 		var enemy: Dictionary = enemies[enemy_index]
 		var enemy_cell: Vector2i = _path[int(enemy.path_index)]
 		var target_cell := Vector2i(-1, -1)
