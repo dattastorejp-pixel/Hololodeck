@@ -44,3 +44,5 @@ The new phases have been committed as source, but the Godot executable is not av
 - Explicit evidence labels for mechanics derived from the reference.
 - Original names, art, sounds, UI, and game content.
 - No credentials, signing keys, or private build material committed to Git.
+
+Android debug builds run through `.github/workflows/android-debug.yml`; toolchain diagnostics are emitted before export to identify CI configuration failures.
