@@ -9,18 +9,19 @@ The project takes high-level structural inspiration from Hell Deck's compact-gri
 - [x] Godot 4 Android-first project scaffold
 - [x] Typed unit definition, stat modifier, board, and effect foundations
 - [x] Clean-room reverse-engineering notes and reference asset inventory
-- [x] Phase 1 source implementation: 4x4 deployment, reserve deck, randomized wave setup, perimeter enemies, automatic attacks, 12-second wave loop, and 100-escape defeat condition
-- [ ] Run and validate Phase 1 in Godot 4
-- [ ] Add enemy attacks against units, unit health/death, and survival interactions
-- [ ] Add wave-end reward pause, card drafting, reroll, and skip
-- [ ] Add fusion, sacrifice, transformations, and status effects
-- [ ] Add route progression, shops, relics, blessings, cursor abilities, and consumables
-- [ ] Add automated headless validation and Android export pipeline
+- [x] Phase 1: 4x4 deployment, reserve deck, perimeter enemies, automatic attacks, 12-second waves, and escape defeat condition
+- [x] Phase 2: three-card reward draft, deck addition, paid reroll, and skip
+- [x] Phase 3: enemy attacks, unit HP/death/revival, adjacent healing, prototype fusions, and status effects
+- [x] Phase 4: portrait touch UI, wave/speed controls, reward choices, and battle HUD
+- [x] Phase 5: headless smoke-test script added
+- [ ] Run smoke tests in Godot 4 and fix any parser/runtime issues
+- [ ] Tune combat balance and validate on Android hardware
+- [ ] Add route progression, shops, relics, blessings, cursor abilities, consumables, and full roster
 - [ ] Build and test Android APK on a real device
 
 ## Reference material
 
-The supplied IL2CPP dump and native binary are used only to understand architecture and mechanics. Gameplay video references and the user's wave-loop observations are recorded separately from dump.cs declarations; video footage has not yet been independently reviewed. See [docs/REVERSE_ENGINEERING.md](docs/REVERSE_ENGINEERING.md), [docs/REFERENCE_ASSET_INVENTORY.md](docs/REFERENCE_ASSET_INVENTORY.md), and [docs/PHASE_1_CORE_BATTLE.md](docs/PHASE_1_CORE_BATTLE.md).
+The supplied IL2CPP dump and native binary are used only to understand architecture and mechanics. Gameplay video references and the user's wave-loop observations are recorded separately from dump.cs declarations; video footage has not yet been independently reviewed. See [docs/REVERSE_ENGINEERING.md](docs/REVERSE_ENGINEERING.md), [docs/REFERENCE_ASSET_INVENTORY.md](docs/REFERENCE_ASSET_INVENTORY.md), [docs/PHASE_1_CORE_BATTLE.md](docs/PHASE_1_CORE_BATTLE.md), and [docs/PHASES_2_TO_5.md](docs/PHASES_2_TO_5.md).
 
 Reference Unity asset files are research-only. Their object metadata may be inspected for technical structure, but original images, artwork, audio, and other expressive assets must not be reused or committed.
 
@@ -28,7 +29,13 @@ Reference Unity asset files are research-only. Their object metadata may be insp
 
 Open the repository in Godot 4.3 or newer and run `scenes/main.tscn`.
 
-The current main scene runs the Phase 1 automatic battle prototype. The source has not yet been executed in Godot in this environment; no engine validation or Android APK export is claimed.
+To run the smoke tests from the repository root:
+
+```sh
+godot --headless --path . --script res://tests/test_battle_simulator.gd
+```
+
+The new phases have been committed as source, but the Godot executable is not available in the current execution environment. No parser validation, test execution, APK export, or Android device test is claimed.
 
 ## Design principles
 
