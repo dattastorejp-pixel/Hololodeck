@@ -11,7 +11,7 @@ The project takes high-level structural inspiration from Hell Deck's compact-gri
 - [x] Clean-room reverse-engineering notes and reference asset inventory
 - [x] Phase 1: 4x4 deployment, reserve deck, perimeter enemies, automatic attacks, 12-second waves, and escape defeat condition
 - [x] Phase 2: three-card reward draft, deck addition, paid reroll, and skip
-- [x] Phase 3: enemy attacks, unit HP/death/revival, adjacent healing, prototype fusions, and status effects
+- [x] Phase 3: enemy attacks, unit HP/death/revival, adjacent healing, fusion, devouring, and status effects
 - [x] Phase 4: portrait touch UI, wave/speed controls, reward choices, and battle HUD
 - [x] Phase 5: headless smoke-test script added
 - [ ] Run smoke tests in Godot 4 and fix any parser/runtime issues
