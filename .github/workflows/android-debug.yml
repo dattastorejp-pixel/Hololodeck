@@ -46,30 +46,23 @@ jobs:
 
       - name: Configure Godot Android export settings
         run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          p = Path.home() / ".config/godot/editor_settings-4.3.tres"
-          p.parent.mkdir(parents=True, exist_ok=True)
-          lines = p.read_text().splitlines() if p.exists() else []
-          values = {
-              "export/android/java_sdk_path": "/usr/lib/jvm/java-17-openjdk-amd64",
-              "export/android/android_sdk_path": "/usr/lib/android-sdk",
-              "export/android/debug_keystore": str(Path.home() / ".local/share/godot/keystores/debug.keystore"),
-              "export/android/debug_keystore_user": "androiddebugkey",
-              "export/android/debug_keystore_pass": "android",
+          SETTINGS="$HOME/.config/godot/editor_settings-4.3.tres"
+          mkdir -p "$(dirname "$SETTINGS")"
+          touch "$SETTINGS"
+          set_setting() {
+            key="$1"
+            value="$2"
+            if grep -q "^$key =" "$SETTINGS"; then
+              sed -i "s|^$key = .*|$key = \"$value\"|" "$SETTINGS"
+            else
+              printf '%s = "%s"\\n' "$key" "$value" >> "$SETTINGS"
+            fi
           }
-          for key, value in values.items():
-              line = f'{key} = "{value}"'
-              matches = [i for i, old in enumerate(lines) if old.strip().startswith(key + " =")]
-              if matches:
-                  lines[matches[0]] = line
-                  for i in reversed(matches[1:]):
-                      del lines[i]
-              else:
-                  lines.append(line)
-          p.write_text(chr(10).join(lines) + chr(10))
-          print(p.read_text())
-          PY
+          set_setting "export/android/java_sdk_path" "/usr/lib/jvm/java-17-openjdk-amd64"
+          set_setting "export/android/android_sdk_path" "/usr/lib/android-sdk"
+          set_setting "export/android/debug_keystore" "$HOME/.local/share/godot/keystores/debug.keystore"
+          set_setting "export/android/debug_keystore_user" "androiddebugkey"
+          set_setting "export/android/debug_keystore_pass" "android"
 
       - name: Diagnose Android export toolchain
         run: |
