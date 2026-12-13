@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "units": [
+    {"id": "starlight_scout", "name": "Starlight Scout", "role": "performer", "faction": "radiant", "tags": ["ranged", "starter"], "health": 12, "attack": 3, "attacks_per_pulse": 1.0, "attack_range": 2, "effects": []},
+    {"id": "comet_lancer", "name": "Comet Lancer", "role": "performer", "faction": "cosmic", "tags": ["melee", "pierce", "starter"], "health": 16, "attack": 5, "attacks_per_pulse": 1.0, "attack_range": 1, "effects": []},
+    {"id": "pocket_healer", "name": "Pocket Healer", "role": "performer", "faction": "dream", "tags": ["support", "starter"], "health": 10, "attack": 1, "attacks_per_pulse": 1.0, "attack_range": 1, "effects": ["heal_adjacent_after_pulse"]}
+  ]
+}
