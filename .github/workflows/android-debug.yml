@@ -22,6 +22,13 @@ jobs:
           mkdir -p ~/.local/share/godot/export_templates ~/.config
           mv /root/.config/godot ~/.config/godot
           mv /root/.local/share/godot/export_templates/4.3.stable ~/.local/share/godot/export_templates/4.3.stable
+          SETTINGS="$HOME/.config/godot/editor_settings-4.3.tres"
+          touch "$SETTINGS"
+          grep -q 'export/android/java_sdk_path' "$SETTINGS" || echo 'export/android/java_sdk_path = "/usr/lib/jvm/java-17-openjdk-amd64"' >> "$SETTINGS"
+          grep -q 'export/android/android_sdk_path' "$SETTINGS" || echo 'export/android/android_sdk_path = "/usr/lib/android-sdk"' >> "$SETTINGS"
+          sed -i 's|^export/android/debug_keystore = .*|export/android/debug_keystore = "/github/home/.android/debug.keystore"|' "$SETTINGS"
+          sed -i 's|^export/android/debug_keystore_user = .*|export/android/debug_keystore_user = "androiddebugkey"|' "$SETTINGS"
+          sed -i 's|^export/android/debug_keystore_pass = .*|export/android/debug_keystore_pass = "android"|' "$SETTINGS"
 
       - name: Import project resources
         run: godot --headless --editor --path . --quit
@@ -38,10 +45,6 @@ jobs:
             -dname "CN=Android Debug,O=Android,C=US"
 
       - name: Export debug APK
-        env:
-          GODOT_ANDROID_KEYSTORE_DEBUG_PATH: /github/home/.android/debug.keystore
-          GODOT_ANDROID_KEYSTORE_DEBUG_USER: androiddebugkey
-          GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD: android
         run: |
           mkdir -p build
           godot --headless --verbose --path . --export-debug "Android" build/Holodeck-debug.apk
