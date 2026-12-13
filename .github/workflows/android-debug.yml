@@ -48,10 +48,9 @@ jobs:
         run: |
           python3 - <<'PY'
           from pathlib import Path
-          import re
           p = Path.home() / ".config/godot/editor_settings-4.3.tres"
           p.parent.mkdir(parents=True, exist_ok=True)
-          text = p.read_text() if p.exists() else ""
+          lines = p.read_text().splitlines() if p.exists() else []
           values = {
               "export/android/java_sdk_path": "/usr/lib/jvm/java-17-openjdk-amd64",
               "export/android/android_sdk_path": "/usr/lib/android-sdk",
@@ -61,9 +60,14 @@ jobs:
           }
           for key, value in values.items():
               line = f'{key} = "{value}"'
-              pattern = re.compile(r"^" + re.escape(key) + r"\\s*=.*$", re.MULTILINE)
-              text = pattern.sub(line, text) if pattern.search(text) else text.rstrip() + "\\n" + line + "\\n"
-          p.write_text(text)
+              matches = [i for i, old in enumerate(lines) if old.strip().startswith(key + " =")]
+              if matches:
+                  lines[matches[0]] = line
+                  for i in reversed(matches[1:]):
+                      del lines[i]
+              else:
+                  lines.append(line)
+          p.write_text(chr(10).join(lines) + chr(10))
           print(p.read_text())
           PY
 
