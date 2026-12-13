@@ -42,6 +42,34 @@ func _run_tests() -> void:
 	sim._process_fusions()
 	_check(sim.board.size() == 1, "adjacent duplicate Scouts fuse")
 	_check(sim.board[Vector2i(1, 1)].id == "star_guardian", "Scout fusion creates Star Guardian")
+	sim.board.clear()
+	var mimic: Dictionary = sim._find_card_definition("void_mimic").duplicate(true)
+	mimic["instance_id"] = "test_mimic"
+	mimic["hp_now"] = 18
+	mimic["max_hp"] = 18
+	var snack: Dictionary = sim._find_card_definition("starlight_scout").duplicate(true)
+	snack["instance_id"] = "test_snack"
+	snack["hp_now"] = 12
+	snack["max_hp"] = 12
+	sim.board[Vector2i(2, 2)] = mimic
+	sim.board[Vector2i(2, 1)] = snack
+	sim._process_devour_units()
+	_check(sim.board.size() == 1, "Void Mimic devours an adjacent ally")
+	_check(sim.board[Vector2i(2, 2)].attack == 4, "devouring increases Mimic attack")
+	sim.enemies.clear()
+	sim.enemies.append({"id":900,"kind":"Grunt","hp":10,"max_hp":10,"path_index":0,"burn":0.0,"poison":2.0,"stun":0.0,"slow":0.0,"burn_tick":0.0,"poison_tick":0.0})
+	sim._process_status_effects(1.0)
+	_check(sim.enemies[0].hp == 9, "poison applies periodic damage")
+	sim.board.clear()
+	var survivor: Dictionary = sim._find_card_definition("pocket_healer").duplicate(true)
+	survivor["instance_id"] = "test_reviver"
+	survivor["hp_now"] = 1
+	survivor["max_hp"] = 10
+	survivor["revives_left"] = 1
+	sim.board[Vector2i(0, 0)] = survivor
+	sim._enemy_attack_clocks[900] = 1.4
+	sim._process_enemy_attacks(0.01)
+	_check(sim.board[Vector2i(0, 0)].hp_now == 5, "unit revives at half health")
 	sim.escaped_enemies = 100
 	sim.is_wave_active = true
 	sim._process(0.01)
