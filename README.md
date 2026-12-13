@@ -15,6 +15,7 @@ The project takes high-level structural inspiration from Hell Deck's compact-gri
 - [x] Central Stage Pulse phase coordinator
 - [x] Original starter roster JSON
 - [x] Clean-room reverse-engineering notes and unresolved behavior list
+- [x] Reference asset inventory and strict no-original-artwork reuse policy
 - [ ] Connect the new systems to the playable scene
 - [ ] Implement concrete attacks, status effects, sacrifice, fusion, and transformation actions
 - [x] Record the 4x4 board and randomized per-wave placement as the current reference target (user-reported; native verification pending)
@@ -25,7 +26,9 @@ The project takes high-level structural inspiration from Hell Deck's compact-gri
 
 ## Reference material
 
-The supplied IL2CPP dump and native binary are used only to understand architecture and mechanics. Gameplay video references and the user's wave-loop observations are recorded separately from dump.cs declarations in the reverse-engineering notes; video footage has not yet been independently reviewed. See [docs/REVERSE_ENGINEERING.md](docs/REVERSE_ENGINEERING.md).
+The supplied IL2CPP dump and native binary are used only to understand architecture and mechanics. Gameplay video references and the user's wave-loop observations are recorded separately from dump.cs declarations in the reverse-engineering notes; video footage has not yet been independently reviewed. See [docs/REVERSE_ENGINEERING.md](docs/REVERSE_ENGINEERING.md) and [docs/REFERENCE_ASSET_INVENTORY.md](docs/REFERENCE_ASSET_INVENTORY.md).
+
+Reference Unity asset files are research-only. Their object metadata may be inspected for technical structure, but original images, artwork, audio, and other expressive assets must not be reused or committed.
 
 ## Run
 
