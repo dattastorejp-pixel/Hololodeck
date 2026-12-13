@@ -10,12 +10,18 @@ permissions:
 
 jobs:
   android-debug:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     container:
-      image: barichello/godot-ci:4.3.0
+      image: barichello/godot-ci:4.3
     steps:
       - name: Check out source
         uses: actions/checkout@v4
+
+      - name: Configure Godot Android export environment
+        run: |
+          mkdir -p ~/.local/share/godot/export_templates ~/.config
+          mv /root/.config/godot ~/.config/godot
+          mv /root/.local/share/godot/export_templates/4.3.stable ~/.local/share/godot/export_templates/4.3.stable
 
       - name: Import project resources
         run: godot --headless --editor --path . --quit
