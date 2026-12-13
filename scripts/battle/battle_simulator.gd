@@ -51,6 +51,7 @@ var _attack_clocks: Dictionary = {}
 var _enemy_attack_clocks: Dictionary = {}
 var _next_enemy_id := 1
 var _next_unit_id := 1
+var _support_clock := 0.0
 var _path: Array[Vector2i] = []
 var _reroll_used := false
 var _rng := RandomNumberGenerator.new()
@@ -76,7 +77,10 @@ func _process(delta: float) -> void:
 	_process_unit_attacks(step)
 	_process_enemy_attacks(step)
 	_process_status_effects(step)
-	_process_support_units()
+	_support_clock += step
+	if _support_clock >= 1.0:
+		_support_clock = fmod(_support_clock, 1.0)
+		_process_support_units()
 	_process_fusions()
 	battle_updated.emit()
 	if escaped_enemies >= ENEMY_LIMIT:
@@ -256,6 +260,8 @@ func _process_unit_attacks(delta: float) -> void:
 			target.burn = maxf(float(target.burn), 3.0)
 		if unit.id == "thunder_sprite":
 			target.stun = maxf(float(target.stun), 0.6)
+		if unit.id == "moon_bard":
+			target.slow = maxf(float(target.slow), 1.2)
 		if int(target.hp) <= 0:
 			_kill_enemy(target_index)
 		else:
@@ -307,6 +313,7 @@ func _process_enemy_attacks(delta: float) -> void:
 			_handle_unit_death(target_cell, unit)
 		else:
 			board[target_cell] = unit
+		board_updated.emit()
 
 func _handle_unit_death(cell: Vector2i, unit: Dictionary) -> void:
 	if int(unit.get("revives_left", 0)) > 0:
