@@ -1,14 +1,14 @@
 class_name BoardManager
 extends Node
 
-## Presentation-independent grid. Dimensions are configurable until original
-## board constraints are verified; 3x3 is only the current prototype default.
+## Presentation-independent 4x4 grid. Dimensions remain configurable for
+## future modes and experiments.
 signal unit_placed(unit: Node, cell: Vector2i)
 signal unit_removed(unit: Node, cell: Vector2i)
 signal board_changed
 
-@export_range(1, 8, 1) var columns: int = 3
-@export_range(1, 8, 1) var rows: int = 3
+@export_range(1, 8, 1) var columns: int = 4
+@export_range(1, 8, 1) var rows: int = 4
 var _cells: Dictionary = {}
 
 func is_valid_cell(cell: Vector2i) -> bool:
