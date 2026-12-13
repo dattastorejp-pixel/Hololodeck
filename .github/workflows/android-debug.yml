@@ -19,59 +19,56 @@ jobs:
 
       - name: Configure Godot Android export environment
         run: |
-          mkdir -p ~/.local/share/godot/export_templates ~/.config
-          mv /root/.config/godot ~/.config/godot
-          mv /root/.local/share/godot/export_templates/4.3.stable ~/.local/share/godot/export_templates/4.3.stable
-          SETTINGS="$HOME/.config/godot/editor_settings-4.3.tres"
-          touch "$SETTINGS"
-          grep -q 'export/android/java_sdk_path' "$SETTINGS" || echo 'export/android/java_sdk_path = "/usr/lib/jvm/java-17-openjdk-amd64"' >> "$SETTINGS"
-          grep -q 'export/android/android_sdk_path' "$SETTINGS" || echo 'export/android/android_sdk_path = "/usr/lib/android-sdk"' >> "$SETTINGS"
-          sed -i 's|^export/android/debug_keystore = .*|export/android/debug_keystore = "/github/home/.android/debug.keystore"|' "$SETTINGS"
-          sed -i 's|^export/android/debug_keystore_user = .*|export/android/debug_keystore_user = "androiddebugkey"|' "$SETTINGS"
-          sed -i 's|^export/android/debug_keystore_pass = .*|export/android/debug_keystore_pass = "android"|' "$SETTINGS"
+          mkdir -p "$HOME/.local/share/godot/export_templates" "$HOME/.config"
+          if [ -d /root/.config/godot ] && [ ! -d "$HOME/.config/godot" ]; then
+            mv /root/.config/godot "$HOME/.config/godot"
+          fi
+          if [ -d /root/.local/share/godot/export_templates/4.3.stable ] && [ ! -d "$HOME/.local/share/godot/export_templates/4.3.stable" ]; then
+            mv /root/.local/share/godot/export_templates/4.3.stable "$HOME/.local/share/godot/export_templates/4.3.stable"
+          fi
+          export JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64
+          echo "JAVA_HOME=$JAVA_HOME" >> "$GITHUB_ENV"
+          echo "ANDROID_HOME=/usr/lib/android-sdk" >> "$GITHUB_ENV"
 
       - name: Import project resources
         run: godot --headless --editor --path . --quit
 
       - name: Create Android debug keystore
         run: |
-          mkdir -p "$HOME/.android"
+          KEYSTORE="$HOME/.local/share/godot/keystores/debug.keystore"
+          mkdir -p "$(dirname "$KEYSTORE")"
           keytool -genkeypair -v \
-            -keystore "$HOME/.android/debug.keystore" \
+            -keystore "$KEYSTORE" \
             -storepass android \
             -alias androiddebugkey \
             -keypass android \
             -keyalg RSA -keysize 2048 -validity 10000 \
             -dname "CN=Android Debug,O=Android,C=US"
 
-      - name: Diagnose Android export toolchain
+      - name: Configure Godot Android export settings
         run: |
-          echo "HOME=$HOME"
-          echo "ANDROID_HOME=$ANDROID_HOME"
-          echo "JAVA_HOME=$JAVA_HOME"
-          echo "Java:"
-          java -version
-          echo "SDK root:"
-          ls -la /usr/lib/android-sdk || true
-          echo "SDK platforms:"
-          ls -la /usr/lib/android-sdk/platforms || true
-          echo "SDK build-tools:"
-          ls -la /usr/lib/android-sdk/build-tools || true
-          echo "SDK platform-tools:"
-          ls -la /usr/lib/android-sdk/platform-tools || true
-          echo "JDK path:"
-          ls -la /usr/lib/jvm/java-17-openjdk-amd64/bin/java || true
-          echo "Export templates:"
-          ls -la "$HOME/.local/share/godot/export_templates/4.3.stable" || true
-          echo "Debug keystore:"
-          ls -la "$HOME/.android/debug.keystore" || true
-          echo "Relevant editor settings:"
-          grep -E 'export/android/(java_sdk_path|android_sdk_path|debug_keystore)' "$HOME/.config/godot/editor_settings-4.3.tres" || true
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path.home() / ".config/godot/editor_settings-4.3.tres"
+          p.parent.mkdir(parents=True, exist_ok=True)
+          text = p.read_text() if p.exists() else ""
+          values = {
+              "export/android/java_sdk_path": "/usr/lib/jvm/java-17-openjdk-amd64",
+              "export/android/android_sdk_path": "/usr/lib/android-sdk",
+              "export/android/debug_keystore": str(Path.home() / ".local/share/godot/keystores/debug.keystore"),
+              "export/android/debug_keystore_user": "androiddebugkey",
+              "export/android/debug_keystore_pass": "android",
+          }
+          for key, value in values.items():
+              line = f'{key} = "{value}"'
+              import re
+              pattern = re.compile(r"^" + re.escape(key) + r"\s*=.*$", re.MULTILINE)
+              text = pattern.sub(line, text) if pattern.search(text) else text.rstrip() + "\n" + line + "\n"
+          p.write_text(text)
+          print(p.read_text())
+          PY
 
-      - name: Export debug APK
-        run: |
-          mkdir -p build
-          godot --headless --verbose --path . --export-debug "Android" build/Holodeck-debug.apk
+ebug "Android" build/Holodeck-debug.apk
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
