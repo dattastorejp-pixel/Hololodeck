@@ -30,6 +30,18 @@ func _run_tests() -> void:
 	_check(not sim.reroll_rewards(), "only one reroll per wave")
 	_check(sim.skip_rewards(), "skip closes reward draft")
 	sim.is_rewarding = false
+	sim.board.clear()
+	var scout_a: Dictionary = sim.CARD_POOL[0].duplicate(true)
+	scout_a["instance_id"] = "test_scout_a"
+	scout_a["hp_now"] = 12
+	scout_a["max_hp"] = 12
+	var scout_b: Dictionary = scout_a.duplicate(true)
+	scout_b["instance_id"] = "test_scout_b"
+	sim.board[Vector2i(1, 1)] = scout_a
+	sim.board[Vector2i(1, 2)] = scout_b
+	sim._process_fusions()
+	_check(sim.board.size() == 1, "adjacent duplicate Scouts fuse")
+	_check(sim.board[Vector2i(1, 1)].id == "star_guardian", "Scout fusion creates Star Guardian")
 	sim.escaped_enemies = 100
 	sim.is_wave_active = true
 	sim._process(0.01)
