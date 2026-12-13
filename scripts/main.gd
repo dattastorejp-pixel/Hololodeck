@@ -174,7 +174,7 @@ func _refresh_board() -> void:
 
 func _refresh_hud() -> void:
 	wave_label.text = "WAVE %d" % simulator.wave_number
-	timer_label.text = "%.1fs" % simulator.wave_time_left
+	timer_label.text = "%.1fs" % (simulator.wave_time_left if simulator.wave_number > 0 else BattleSimulator.WAVE_DURATION)
 	enemy_label.text = "ENEMIES %d" % simulator.get_enemy_count()
 	deck_label.text = "RESERVE %d  •  ESCAPED %d  •  KILLS %d" % [simulator.deck.size(), simulator.escaped_enemies, simulator.total_kills]
 
