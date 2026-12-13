@@ -44,6 +44,30 @@ jobs:
             -keyalg RSA -keysize 2048 -validity 10000 \
             -dname "CN=Android Debug,O=Android,C=US"
 
+      - name: Diagnose Android export toolchain
+        run: |
+          echo "HOME=$HOME"
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          echo "JAVA_HOME=$JAVA_HOME"
+          echo "Java:"
+          java -version
+          echo "SDK root:"
+          ls -la /usr/lib/android-sdk || true
+          echo "SDK platforms:"
+          ls -la /usr/lib/android-sdk/platforms || true
+          echo "SDK build-tools:"
+          ls -la /usr/lib/android-sdk/build-tools || true
+          echo "SDK platform-tools:"
+          ls -la /usr/lib/android-sdk/platform-tools || true
+          echo "JDK path:"
+          ls -la /usr/lib/jvm/java-17-openjdk-amd64/bin/java || true
+          echo "Export templates:"
+          ls -la "$HOME/.local/share/godot/export_templates/4.3.stable" || true
+          echo "Debug keystore:"
+          ls -la "$HOME/.android/debug.keystore" || true
+          echo "Relevant editor settings:"
+          grep -E 'export/android/(java_sdk_path|android_sdk_path|debug_keystore)' "$HOME/.config/godot/editor_settings-4.3.tres" || true
+
       - name: Export debug APK
         run: |
           mkdir -p build
